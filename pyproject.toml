@@ -1,14 +1,16 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bash-write-targets"
-version = "0.1.0"
+version = "0.2.0"
 description = "Statically list the file-write targets of a bash command (redirects, tee, -o flags, cp/mv destinations)"
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3.9", "Operating System :: OS Independent"]
 authors = [{ name = "hao li" }]
 keywords = ["bash", "shell", "static-analysis", "security", "ai-agents", "audit"]
 
@@ -17,6 +19,8 @@ targets = "bash_write_targets.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/hahahahahahahahah6/bash-write-targets"
+Repository = "https://github.com/hahahahahahahahah6/bash-write-targets"
+Issues = "https://github.com/hahahahahahahahah6/bash-write-targets/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
