@@ -17,7 +17,7 @@ def main(argv=None):
             "The command is never executed."
         ),
     )
-    parser.add_argument("command", help="bash command string to audit")
+    parser.add_argument("command", nargs="*", help="bash command string to audit (or - for stdin)")
     parser.add_argument(
         "--json", action="store_true", help="print targets as a JSON array"
     )
@@ -26,12 +26,25 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    targets = extract(args.command)
-    if args.json:
-        print(json.dumps(targets))
+    if not args.command:
+        if sys.stdin.isatty():
+            parser.error("a command or piped stdin is required")
+        command = sys.stdin.read()
+    elif args.command == ["-"]:
+        command = sys.stdin.read()
     else:
-        for t in targets:
-            print(t)
+        command = " ".join(args.command)
+    targets = extract(command)
+    try:
+        if args.json:
+            print(json.dumps(targets))
+        else:
+            for t in targets:
+                print(t)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        sys.stdout = None
+        return 1
     return 0
 
 
