@@ -56,16 +56,18 @@ config.ini
 disk.img
 ```
 
-Covered: `>` `>>` `>|` `&>` `&>>` `2>` `2>>` `<>`, heredocs (bodies are
-stripped, not parsed), `$(...)` and backticks (scanned recursively), `tee`
-(including `-a`), `cp`/`mv`/`install` destinations, `sed -i`, `dd of=`,
-`truncate`, `touch`, `shred`, `zip` archives, and `-o`/`--output`-style
-flags for `curl`, `wget`, `gcc`/`cc`/`g++`/`clang`, `sort`, `pandoc`,
-`psql`, and `tar -f`.
+Covered: output redirections and fd duplication, quoted and escaped words,
+comments, heredocs (including multiple and tab-stripped delimiters), here-strings,
+command and process substitutions, and literal `eval` and shell `-c` commands.
+Command-aware handling includes `tee`, `cp`, `mv`, `install`, `ln`, `mkdir`,
+`rsync`, `sed`, `perl`, `dd`, `truncate`, `touch`, `shred`, `zip`, `tar`,
+`curl`, `wget`, compilers, `sort`, `pandoc`, `psql`, `gpg`, `openssl`,
+`ssh-keygen`, `unzip`, and `git clone`. Common wrappers and `find -exec`
+are recognized. Download names are inferred from literal URLs when applicable.
 
-Deliberately skipped (not guessed at): `/dev/null`, fd duplications
-(`2>&1`), unresolvable `$VAR` expansions, bare globs, and input-side `<`
-redirections.
+The CLI also accepts multiple command words, `-` for standard input, or piped
+standard input without an argument. It can be invoked with `python3 -m
+bash_write_targets` as well as `targets`.
 
 ## Differentiation
 
@@ -98,10 +100,11 @@ situation:
 
 ## Honest limitations
 
-- Static, not proof. `eval`, paths assembled at runtime, and
+- Static, not proof. Dynamically constructed `eval`, paths assembled at runtime, and
   `python3 -c "open(p).write(x)"` are known gaps — the list is
   conservative by design.
-- `$VAR` and bare globs are skipped rather than resolved.
+- `$VAR` and bare globs are skipped rather than resolved; device sinks and file descriptor duplications are skipped.
+- This is a best-effort heuristic, not a complete shell grammar. Complex quoting, nested expansions, command options, shell control flow, and malformed input can lead to missed or false targets. Literal shell and eval strings are scanned, but their runtime behavior is not simulated.
 - Network sinks (e.g. `curl --data` POSTing somewhere) are out of scope:
   this tool lists *file* write targets.
 - A missed target is a miss, never a crash: malformed input yields fewer
